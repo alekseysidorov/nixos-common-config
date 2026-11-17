@@ -1,9 +1,10 @@
 myCommonInputs:
-{ flake-parts-lib, ... }:
+{ ... }:
 {
   imports = [
+    ./agents-dev.nix
     ./base-dev.nix
-    (flake-parts-lib.importApply ./dev-tools.nix myCommonInputs)
+    ./dev-tools.nix
     ./fonts.nix
     ./localization.nix
     ./networking.nix

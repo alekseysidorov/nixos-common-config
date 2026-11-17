@@ -6,9 +6,6 @@
 # repository-wide diagnostics that are useful across otherwise unrelated
 # projects.
 
-myCommonInputs:
-{ ... }:
-
 {
   flake.modules.homeManager.devTools =
     { pkgs, ... }:
@@ -46,6 +43,9 @@ myCommonInputs:
         bash-language-server
         shellcheck
         shfmt
+        # Powershell tooling
+        powershell-editor-services
+
         # Nushell tooling.
         #
         # Nushell itself provides its language server; these complement it with

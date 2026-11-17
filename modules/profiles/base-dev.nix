@@ -77,21 +77,23 @@ let
 in
 
 {
-  flake.modules.homeManager.baseDev =
-    { pkgs, ... }:
-    {
-      home.packages = baseDevPackages pkgs;
-    };
+  flake.modules = {
+    homeManager.baseDev =
+      { pkgs, ... }:
+      {
+        home.packages = baseDevPackages pkgs;
+      };
 
-  flake.modules.nixos.baseDev =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = baseDevPackages pkgs;
-    };
+    nixos.baseDev =
+      { pkgs, ... }:
+      {
+        environment.systemPackages = baseDevPackages pkgs;
+      };
 
-  flake.modules.darwin.baseDev =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = baseDevPackages pkgs;
-    };
+    darwin.baseDev =
+      { pkgs, ... }:
+      {
+        environment.systemPackages = baseDevPackages pkgs;
+      };
+  };
 }
