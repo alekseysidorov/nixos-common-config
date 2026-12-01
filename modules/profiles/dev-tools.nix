@@ -19,6 +19,7 @@
         basedpyright
         # TOML language server, formatter, and linter.
         tombi
+        taplo
         # Documentation and prose.
         #
         # marksman provides Markdown navigation, completion, references, and
@@ -62,6 +63,10 @@
         #
         # Checks files against .editorconfig independently of editor support.
         editorconfig-checker
+
+        # C++ tooling.
+        clang-tools
+        muon
 
         # Other external tools.
         gh
