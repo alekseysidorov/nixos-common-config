@@ -170,6 +170,14 @@
           assert lib.hasInfix "exec ${expectedNushellExe}" bashInit;
           assert lib.hasInfix "exec ${expectedNushellExe}" zshInit;
 
+          # A shell invoked with a command must forward it to Nushell instead
+          # of dropping it in the interactive trampoline. Zed's
+          # `exec </dev/null` prefix has to be stripped first.
+          assert lib.hasInfix "BASH_EXECUTION_STRING#exec </dev/null" bashInit;
+          assert lib.hasInfix "ZSH_EXECUTION_STRING#exec </dev/null" zshInit;
+          assert lib.hasInfix ''exec ${expectedNushellExe} -c "$nu_command"'' bashInit;
+          assert lib.hasInfix ''exec ${expectedNushellExe} -c "$nu_command"'' zshInit;
+
           # Escape hatches start interactive shells without reading the rc files
           # containing the trampoline.
           assert trampolineConfig.programs.nushell.shellAliases.bashInteractive == "exec bash --norc -i";
@@ -177,6 +185,67 @@
 
           mkEvalCheck "test-nushell-home-trampoline-eval";
 
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        test-nushell-home-trampoline-bash-command =
+          pkgs.runCommand "test-nushell-home-trampoline-bash-command"
+            {
+              nativeBuildInputs = [
+                pkgs.bashInteractive
+                pkgs.coreutils
+                pkgs.util-linux
+              ];
+            }
+            ''
+              export HOME="$TMPDIR/home"
+              mkdir -p "$HOME"
+              cp ${pkgs.writeText "bashrc" trampolineConfig.programs.bash.initExtra} "$HOME/.bashrc"
+
+              # `script` allocates a PTY so the trampoline's TTY guard fires.
+              # The command mirrors Zed's `exec </dev/null` prefix.
+              cmd=$(printf 'exec </dev/null\necho hello')
+              output=$(timeout 10 script -qec "bash -i -c '$cmd'" /dev/null || true)
+              echo "$output"
+
+              case "$output" in
+                *hello*) ;;
+                *)
+                  echo "bash trampoline dropped the -c command" >&2
+                  exit 1
+                  ;;
+              esac
+
+              touch $out
+            '';
+
+        test-nushell-home-trampoline-zsh-command =
+          pkgs.runCommand "test-nushell-home-trampoline-zsh-command"
+            {
+              nativeBuildInputs = [
+                pkgs.coreutils
+                pkgs.util-linux
+                pkgs.zsh
+              ];
+            }
+            ''
+              export HOME="$TMPDIR/home"
+              mkdir -p "$HOME"
+              cp ${pkgs.writeText "zshrc" trampolineConfig.programs.zsh.initContent} "$HOME/.zshrc"
+
+              cmd=$(printf 'exec </dev/null\necho hello')
+              output=$(timeout 10 script -qec "zsh -i -c '$cmd'" /dev/null || true)
+              echo "$output"
+
+              case "$output" in
+                *hello*) ;;
+                *)
+                  echo "zsh trampoline dropped the -c command" >&2
+                  exit 1
+                  ;;
+              esac
+
+              touch $out
+            '';
       }
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         test-nushell-darwin-homebrew-integration-eval =

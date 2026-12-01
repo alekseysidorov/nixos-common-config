@@ -143,8 +143,16 @@ let
               enable = true;
 
               # Home Manager places initExtra behind its interactive-shell guard.
+              # A shell started with `-c` (for example, an agent terminal) must
+              # forward that command to Nushell; `exec nu` alone would drop it.
+              # Zed prefixes the command with `exec </dev/null`, which Nushell
+              # does not understand, so strip that prefix first.
               initExtra = lib.mkOrder 200 ''
                 if [[ -t 0 && -t 1 ]]; then
+                  if [[ -n ''${BASH_EXECUTION_STRING-} ]]; then
+                    nu_command=''${BASH_EXECUTION_STRING#exec </dev/null$'\n'}
+                    exec ${lib.getExe config.programs.nushell.package} -c "$nu_command"
+                  fi
                   exec ${lib.getExe config.programs.nushell.package}
                 fi
               '';
@@ -160,9 +168,15 @@ let
               enable = true;
 
               # initContent is written to .zshrc and therefore only runs
-              # for interactive Zsh sessions.
+              # for interactive Zsh sessions. Forward `-c` commands to Nushell
+              # instead of dropping them in the trampoline, stripping Zed's
+              # `exec </dev/null` prefix that Nushell cannot parse.
               initContent = lib.mkOrder 200 ''
                 if [[ -t 0 && -t 1 ]]; then
+                  if [[ -n ''${ZSH_EXECUTION_STRING-} ]]; then
+                    nu_command=''${ZSH_EXECUTION_STRING#exec </dev/null$'\n'}
+                    exec ${lib.getExe config.programs.nushell.package} -c "$nu_command"
+                  fi
                   exec ${lib.getExe config.programs.nushell.package}
                 fi
               '';
