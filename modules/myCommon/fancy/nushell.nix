@@ -39,6 +39,11 @@ let
                 # Fancy nushell requires unstable channel.
                 package = lib.mkDefault pkgs.unstable.nushell;
 
+                # Adopt the 26.11 default: load the Home Manager session
+                # environment (home.sessionVariables, home.sessionPath) in
+                # env.nu when Nushell starts without it.
+                loadSessionVariables = lib.mkDefault true;
+
                 settings.completions.external = {
                   enable = true;
 

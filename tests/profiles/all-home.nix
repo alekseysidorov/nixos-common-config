@@ -31,9 +31,9 @@
             {
               home = {
                 username = "check";
-                homeDirectory = if pkgs.stdenv.isDarwin then "/Users/check" else "/home/check";
+                homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/check" else "/home/check";
 
-                stateVersion = "26.05";
+                stateVersion = "26.11";
               };
             }
           ];
