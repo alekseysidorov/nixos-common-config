@@ -105,6 +105,7 @@
 
           perSystem =
             {
+              config,
               system,
               ...
             }:
@@ -115,9 +116,15 @@
                   self.overlays.default
                 ];
               };
+              localPackages = localPackagesFor pkgs;
             in
             {
               _module.args.pkgs = pkgs;
+              # Only concrete derivations belong in the public flake package
+              # namespace; localPackages may also contain helper functions.
+              packages = lib.filterAttrs (_: lib.isDerivation) localPackages;
+              # Make every published package part of `nix flake check` builds.
+              checks = config.packages;
 
               treefmt = {
                 projectRootFile = "flake.nix";
