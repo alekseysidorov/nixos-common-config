@@ -27,7 +27,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # extensions.gnome.org. Expose it as a package so Home Manager can install
   # and enable it declaratively, from the same source as the binary.
   passthru.gnomeShellExtension = stdenvNoCC.mkDerivation {
-    pname = "${finalAttrs.pname}-gnome-extension";
+    pname = "gnome-shell-extension-${finalAttrs.pname}";
     inherit (finalAttrs) version src;
 
     dontUnpack = true;
