@@ -26,7 +26,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # The GNOME Shell helper is bundled with the release, not published on
   # extensions.gnome.org. Expose it as a package so Home Manager can install
   # and enable it declaratively, from the same source as the binary.
-  passthru.extension = stdenvNoCC.mkDerivation {
+  passthru.gnomeShellExtension = stdenvNoCC.mkDerivation {
     pname = "${finalAttrs.pname}-gnome-extension";
     inherit (finalAttrs) version src;
 
