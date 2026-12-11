@@ -48,6 +48,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     homepage = "https://github.com/pranam-s/recall-mcp";
     license = lib.licenses.mit;
     mainProgram = "recall";
-    platforms = lib.platforms.linux;
+    platforms = lib.platforms.unix;
   };
 })

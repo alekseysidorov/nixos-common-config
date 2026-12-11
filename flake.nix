@@ -123,8 +123,8 @@
               # Only concrete derivations belong in the public flake package
               # namespace; localPackages may also contain helper functions.
               packages = lib.filterAttrs (_: lib.isDerivation) localPackages;
-              # Make every published package part of `nix flake check` builds.
-              checks = config.packages;
+              # Only build published packages supported on this system.
+              checks = lib.filterAttrs (_: package: lib.meta.availableOn pkgs package) config.packages;
 
               treefmt = {
                 projectRootFile = "flake.nix";
