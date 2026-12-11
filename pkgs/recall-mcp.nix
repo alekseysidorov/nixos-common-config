@@ -4,6 +4,7 @@
   oniguruma,
   pkg-config,
   rustPlatform,
+  stdenv,
   sqlite,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -41,6 +42,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "recall-mcp-core"
     "-p"
     "recall-mcp-cli"
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # This child-process HTTP test gets a TCP reset on macOS build workers.
+    "--"
+    "--skip"
+    "cli_serve_applies_a_config_file_over_real_http"
   ];
 
   meta = {
