@@ -123,6 +123,9 @@
             in
             {
               _module.args.pkgs = pkgs;
+              # Keep the complete package namespace available for consumers
+              # that intentionally select packages outside this platform.
+              legacyPackages = localPackages;
               # Only publish derivations supported on this system. This keeps
               # `nix flake check` from evaluating unsupported package outputs.
               packages = lib.filterAttrs (_: isSupportedPackage) localPackages;
