@@ -116,15 +116,18 @@
                   self.overlays.default
                 ];
               };
+              # Packages defined by this repository for the current system.
               localPackages = localPackagesFor pkgs;
+              # Keep unsupported derivations out of flake package outputs.
+              isSupportedPackage = package: lib.isDerivation package && lib.meta.availableOn pkgs package;
             in
             {
               _module.args.pkgs = pkgs;
-              # Only concrete derivations belong in the public flake package
-              # namespace; localPackages may also contain helper functions.
-              packages = lib.filterAttrs (_: lib.isDerivation) localPackages;
-              # Only build published packages supported on this system.
-              checks = lib.filterAttrs (_: package: lib.meta.availableOn pkgs package) config.packages;
+              # Only publish derivations supported on this system. This keeps
+              # `nix flake check` from evaluating unsupported package outputs.
+              packages = lib.filterAttrs (_: isSupportedPackage) localPackages;
+              # Build every package published for this system during checks.
+              checks = config.packages;
 
               treefmt = {
                 projectRootFile = "flake.nix";
