@@ -1,7 +1,6 @@
 {
   lib,
   stdenv,
-  stdenvNoCC,
   appimageTools,
   fetchurl,
 }:
@@ -11,7 +10,8 @@ let
 
   # The dev channel publishes AppImages for x86_64 and aarch64 Linux only: there
   # is no riscv64 build upstream, and this package does not cover macOS (the
-  # signed .app is a separate concern).
+  # signed .app is a separate concern). Platforms outside this list are filtered
+  # out of the flake's package set by availableOn, before src is ever needed.
   appimages = {
     "x86_64-linux" = {
       arch = "x64";
@@ -23,8 +23,7 @@ let
     };
   };
 
-  system = stdenv.hostPlatform.system;
-  appimage = appimages.${system} or null;
+  appimage = appimages.${stdenv.hostPlatform.system};
 
   meta = {
     description = "OpenCode (Rune) native desktop client";
@@ -41,35 +40,21 @@ let
     ];
   };
 in
-if appimage == null then
-  # No upstream AppImage ships for this platform. Return a derivation that
-  # evaluates cleanly so the flake can still assemble the package namespace on
-  # every system; availableOn filters this out of packages and checks here.
-  stdenvNoCC.mkDerivation {
-    name = "${pname}-${version}-unsupported";
-    dontUnpack = true;
-    buildPhase = "true";
-    installPhase = "true";
-    meta = meta // {
-      platforms = [ ];
-    };
-  }
-else
-  appimageTools.wrapType2 (finalAttrs: {
-    inherit pname version meta;
+appimageTools.wrapType2 (finalAttrs: {
+  inherit pname version meta;
 
-    src = fetchurl {
-      url = "https://github.com/anomalyco/opencode-rune/releases/download/v${version}/OpenCode-Rune-${version}-linux-${appimage.arch}.AppImage";
-      hash = appimage.hash;
-    };
+  src = fetchurl {
+    url = "https://github.com/anomalyco/opencode-rune/releases/download/v${version}/OpenCode-Rune-${version}-linux-${appimage.arch}.AppImage";
+    hash = appimage.hash;
+  };
 
-    # The AppImage carries its own desktop entry and hicolor icons; install them
-    # from the extracted payload so the app integrates with the desktop without
-    # re-declaring them here.
-    extraInstallCommands = ''
-      install -Dm444 ${finalAttrs.contents}/usr/share/applications/${pname}.desktop \
-        $out/share/applications/${pname}.desktop
-      install -Dm444 ${finalAttrs.contents}/usr/share/icons/hicolor/512x512/apps/${pname}.png \
-        $out/share/icons/hicolor/512x512/apps/${pname}.png
-    '';
-  })
+  # The AppImage carries its own desktop entry and hicolor icons; install them
+  # from the extracted payload so the app integrates with the desktop without
+  # re-declaring them here.
+  extraInstallCommands = ''
+    install -Dm444 ${finalAttrs.contents}/usr/share/applications/${pname}.desktop \
+      $out/share/applications/${pname}.desktop
+    install -Dm444 ${finalAttrs.contents}/usr/share/icons/hicolor/512x512/apps/${pname}.png \
+      $out/share/icons/hicolor/512x512/apps/${pname}.png
+  '';
+})
