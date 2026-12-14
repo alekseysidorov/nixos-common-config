@@ -12,18 +12,26 @@ let
   # is no riscv64 build upstream, and this package does not cover macOS (the
   # signed .app is a separate concern). Platforms outside this list are filtered
   # out of the flake's package set by availableOn, before src is ever needed.
-  appimages = {
-    "x86_64-linux" = {
-      arch = "x64";
-      hash = "sha256-sqYo5W01lV1n/rBAozbg/sZgKXWHgdXyOTTo+j+Uj3s=";
-    };
-    "aarch64-linux" = {
-      arch = "arm64";
-      hash = "sha256-XGtkZwsha93X3zz+zZVCmSNPzrT7zhWs/RpIhWX2/bw=";
-    };
-  };
+  appimage =
+    {
+      "x86_64-linux" = {
+        arch = "x64";
+        hash = "sha256-sqYo5W01lV1n/rBAozbg/sZgKXWHgdXyOTTo+j+Uj3s=";
+      };
+      "aarch64-linux" = {
+        arch = "arm64";
+        hash = "sha256-XGtkZwsha93X3zz+zZVCmSNPzrT7zhWs/RpIhWX2/bw=";
+      };
+    }
+    .${stdenv.hostPlatform.system};
+in
+appimageTools.wrapType2 (finalAttrs: {
+  inherit pname version;
 
-  appimage = appimages.${stdenv.hostPlatform.system};
+  src = fetchurl {
+    url = "https://github.com/anomalyco/opencode-rune/releases/download/v${version}/OpenCode-Rune-${version}-linux-${appimage.arch}.AppImage";
+    hash = appimage.hash;
+  };
 
   meta = {
     description = "OpenCode (Rune) native desktop client";
@@ -38,14 +46,6 @@ let
     sourceProvenance = with lib.sourceTypes; [
       binaryNativeCode
     ];
-  };
-in
-appimageTools.wrapType2 (finalAttrs: {
-  inherit pname version meta;
-
-  src = fetchurl {
-    url = "https://github.com/anomalyco/opencode-rune/releases/download/v${version}/OpenCode-Rune-${version}-linux-${appimage.arch}.AppImage";
-    hash = appimage.hash;
   };
 
   # The AppImage carries its own desktop entry and hicolor icons; install them
