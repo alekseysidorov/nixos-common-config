@@ -3,6 +3,7 @@
   stdenvNoCC,
   rustPlatform,
   fetchFromGitHub,
+  nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -17,6 +18,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-JWlVKPcfA+BTlYkwiii7/E1lYlCxBsuVccRLSbtFpJ0=";
+
+  passthru.updateScript = nix-update-script { };
 
   # The upstream suite drives a live GNOME/KDE session over AT-SPI, the
   # desktop portals and compositor sockets, none of which exist in the build

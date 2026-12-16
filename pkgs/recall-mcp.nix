@@ -6,6 +6,7 @@
   rustPlatform,
   stdenv,
   sqlite,
+  nix-update-script,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "recall-mcp";
@@ -19,6 +20,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-8/pAfELhjrwB+ktrELMR8Bd34lIPOVpIrAf4KoA44Nc=";
+
+  passthru.updateScript = nix-update-script { };
 
   # fastembed pulls tokenizers, whose onig dependency is configured by the Nix
   # cargo setup hook to link the system oniguruma instead of building a copy.

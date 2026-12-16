@@ -3,6 +3,7 @@
   makeRustPlatform,
   fetchFromGitHub,
   rust-bin,
+  nix-update-script,
 }:
 let
   # mcpls 0.11.0 requires Rust 1.100; use rust-overlay instead of nixpkgs' compiler.
@@ -25,6 +26,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-Mj+wNKdO8N6K7bfvECzEwk5ac8CpiTZrrun+DRxD6UQ=";
+
+  passthru.updateScript = nix-update-script { };
 
   cargoBuildFlags = [
     "-p"

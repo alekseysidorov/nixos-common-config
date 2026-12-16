@@ -35,6 +35,10 @@ appimageTools.wrapType2 (finalAttrs: {
     hash = appimage.hash;
   };
 
+  # The rolling dev channel publishes its own metadata feed, so the bump is a
+  # script rather than nix-update.
+  passthru.updateScript = [ ../scripts/update-opencode-dev.nu ];
+
   meta = {
     description = "OpenCode Dev native desktop client";
     homepage = "https://opencode.ai";
