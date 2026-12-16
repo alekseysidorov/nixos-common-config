@@ -3,6 +3,7 @@
   stdenv,
   appimageTools,
   fetchurl,
+  writeNushellApplication,
 }:
 let
   pname = "opencode-dev";
@@ -35,11 +36,41 @@ appimageTools.wrapType2 (finalAttrs: {
     hash = appimage.hash;
   };
 
-  # The rolling dev channel publishes its own metadata feed, so the bump is a
-  # script rather than nix-update. It has to stay a repository file: a script
-  # built from this package set would be a Linux binary and cannot run on the
-  # machine that edits the repository.
-  passthru.updateScript = [ ../scripts/update-opencode-dev.nu ];
+  # The rolling dev channel publishes its own metadata feed, so the bump is this
+  # script rather than nix-update. It is built from the evaluating package set, so
+  # run it from this machine's own evaluation:
+  #   nix run .#legacyPackages.aarch64-darwin.opencode-dev-bin.updateScript
+  passthru.updateScript = writeNushellApplication {
+    name = "update-opencode-dev";
+    text = ''
+      const channel = "https://opencode.ai/update/api/dev/desktop/opencode"
+      const file = "pkgs/opencode-dev-bin.nix"
+
+      # fetchurl wants the digest in SRI form: sha256- plus base64 of the bytes.
+      def sri [hex: string] { "sha256-" + ($hex | decode hex | encode base64) }
+
+      let info = http get $channel
+      let targets = $info.metadata.targets
+      let x64 = $targets."linux-x64-appimage"
+      let arm = $targets."linux-arm64-appimage"
+
+      let content = open $file
+      let current = $content | parse --regex 'version = "(?<v>[^"]+)";' | get 0.v
+      let hashes = $content | parse --regex 'hash = "(?<h>[^"]+)";' | get h
+
+      let updated = $content
+        | str replace --all $current $info.version
+        | str replace --all ($hashes | get 0) (sri $x64.sha256)
+        | str replace --all ($hashes | get 1) (sri $arm.sha256)
+
+      if $updated == $content {
+        print $"($file) is already at ($info.version); nothing to do"
+      } else {
+        $updated | save --force $file
+        print $"($file): ($current) -> ($info.version)"
+      }
+    '';
+  };
 
   meta = {
     description = "OpenCode Dev native desktop client";
