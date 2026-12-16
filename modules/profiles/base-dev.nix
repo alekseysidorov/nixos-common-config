@@ -65,8 +65,7 @@ let
 
       # Disk usage.
       #
-      # dust shows disk usage with a readable, colour-coded layout,
-      # and ncdu adds an interactive browser over those results.
+      # dust shows disk usage with a readable, colour-coded layout.
       dust
     ];
 in
