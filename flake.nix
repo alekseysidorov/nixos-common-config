@@ -128,12 +128,7 @@
               legacyPackages = localPackages;
               # Only publish derivations supported on this system. This keeps
               # `nix flake check` from evaluating unsupported package outputs.
-              packages = lib.filterAttrs (_: isSupportedPackage) localPackages // {
-                # The opencode-dev bump runs on the machine that edits the
-                # repository, so expose it from this system's evaluation even
-                # where the Linux-only package itself is filtered out.
-                update-opencode-dev = pkgs.opencode-dev-bin.passthru.updateScript;
-              };
+              packages = lib.filterAttrs (_: isSupportedPackage) localPackages;
               # Build every package published for this system during checks.
               checks = config.packages;
 
