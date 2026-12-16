@@ -28,7 +28,6 @@
       expectedPackages = [
         "bat"
         "du-dust"
-        "eza"
         "fd"
         "fzf"
         "jq"
