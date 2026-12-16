@@ -36,7 +36,9 @@ appimageTools.wrapType2 (finalAttrs: {
   };
 
   # The rolling dev channel publishes its own metadata feed, so the bump is a
-  # script rather than nix-update.
+  # script rather than nix-update. It has to stay a repository file: a script
+  # built from this package set would be a Linux binary and cannot run on the
+  # machine that edits the repository.
   passthru.updateScript = [ ../scripts/update-opencode-dev.nu ];
 
   meta = {
