@@ -3,7 +3,6 @@
   stdenv,
   appimageTools,
   fetchurl,
-  writeNushellApplication,
 }:
 let
   pname = "opencode-dev";
@@ -38,9 +37,7 @@ appimageTools.wrapType2 (finalAttrs: {
 
   # The rolling dev channel publishes its own metadata feed, so the bump is a
   # small script rather than nix-update.
-  passthru.updateScript = [
-    (import ./update-opencode-dev.nix { inherit writeNushellApplication; })
-  ];
+  passthru.updateScript = ./update-opencode-dev.nu;
 
   meta = {
     description = "OpenCode Dev native desktop client";
