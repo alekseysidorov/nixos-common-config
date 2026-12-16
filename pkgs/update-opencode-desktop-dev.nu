@@ -1,7 +1,7 @@
 #!/usr/bin/env nix-shell
 #!nix-shell -i nu -p nushell
 
-# Bump opencode-dev-bin.nix to the newest OpenCode Dev desktop build.
+# Bump opencode-desktop-dev-bin.nix to the newest OpenCode Dev desktop build.
 #
 # The dev channel is the rolling preview line of the OpenCode desktop app; it
 # republishes on schedule whenever the app changes. Read the version and the
@@ -9,10 +9,10 @@
 # request, metadata only, nothing downloaded), then rewrite the package's version
 # and hashes, converting each hex digest into the SRI form fetchurl expects.
 #
-# Run from the repository root:  ./pkgs/update-opencode-dev.nu
+# Run from the repository root:  ./pkgs/update-opencode-desktop-dev.nu
 
 const channel = "https://opencode.ai/update/api/dev/desktop/opencode"
-const file = "pkgs/opencode-dev-bin.nix"
+const file = "pkgs/opencode-desktop-dev-bin.nix"
 
 # fetchurl wants the digest in SRI form: sha256- plus base64 of the bytes.
 def sri [hex: string] { "sha256-" + ($hex | decode hex | encode base64) }

@@ -37,7 +37,7 @@ appimageTools.wrapType2 (finalAttrs: {
 
   # The rolling dev channel publishes its own metadata feed, so the bump is a
   # small script rather than nix-update.
-  passthru.updateScript = ./update-opencode-dev.nu;
+  passthru.updateScript = ./update-opencode-desktop-dev.nu;
 
   meta = {
     description = "OpenCode Dev native desktop client";
