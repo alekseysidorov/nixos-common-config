@@ -8,8 +8,6 @@
   libxkbcommon,
   rustPlatform,
   stdenvNoCC,
-  clang,
-  libclang,
 }:
 let
   # The OpenCode plugin's JS pin. The update script rewrites this line
@@ -29,22 +27,19 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-vXh5BNhKf+52No+OfWYfzuIud61eOPJ9Q+jnsL1wesc=";
 
-  # The CLI links GLib/GIO, PipeWire and libxkbcommon through pkg-config.
+  # The CLI links GLib/GIO, PipeWire and libxkbcommon through pkg-config. The
+  # PipeWire bindings generate their FFI with the bindgen crate;
+  # rustPlatform.bindgenHook populates the LIBCLANG_PATH and C header
+  # environment that crate's bindgen step needs.
   nativeBuildInputs = [
-    clang
     pkg-config
+    rustPlatform.bindgenHook
   ];
   buildInputs = [
     glib
     pipewire
     libxkbcommon
   ];
-
-  # The PipeWire bindings generate their FFI with bindgen. It locates
-  # libclang.so through LIBCLANG_PATH — the libclang package ships exactly
-  # that library — and parses headers against the C environment the clang
-  # wrapper provides; the build fails without either piece.
-  LIBCLANG_PATH = "${libclang.lib}/lib";
 
   # The suite drives desktop services and process lifecycle checks that the
   # build sandbox does not provide; keep the build to compiling the binary.
