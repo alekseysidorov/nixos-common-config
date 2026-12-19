@@ -61,5 +61,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     license = lib.licenses.mit;
     mainProgram = "computer-use-linux";
     platforms = lib.platforms.linux;
+    maintainers = [ lib.maintainers.alekseysidorov ];
   };
 })

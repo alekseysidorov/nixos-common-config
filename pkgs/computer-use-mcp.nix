@@ -179,7 +179,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     homepage = "https://github.com/mirsella/computer-use-mcp";
     license = lib.licenses.mit;
     mainProgram = "computer-use-mcp";
-    maintainers = [ lib.maintainers.alekseysidorov ];
     platforms = lib.platforms.linux;
+    maintainers = [ lib.maintainers.alekseysidorov ];
   };
 })
