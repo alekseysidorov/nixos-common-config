@@ -136,14 +136,15 @@
                 projectRootFile = "flake.nix";
 
                 programs = {
-                  nixfmt.enable = true;
                   taplo.enable = true;
                   typos.enable = true;
-
-                  # The Haskell `nixfmt` requires GHC, which cannot bootstrap on
-                  # riscv64-linux. Use the Rust rewrite, which builds everywhere
-                  # GHC does, while producing the same formatting.
-                  nixfmt.package = pkgs.nixfmt-rs;
+                  nixfmt = {
+                    enable = true;
+                    # The Haskell `nixfmt` requires GHC, which cannot bootstrap on
+                    # riscv64-linux. Use the Rust rewrite, which builds everywhere
+                    # GHC does, while producing the same formatting.
+                    package = pkgs.nixfmt-rs;
+                  };
                 };
               };
 
