@@ -19,17 +19,16 @@ def sri [hex: string] { "sha256-" + ($hex | decode hex | encode base64) }
 
 let info = http get $channel
 let targets = $info.metadata.targets
-let x64 = $targets."linux-x64-appimage"
-let arm = $targets."linux-arm64-appimage"
-
+let x64 = $targets.linux-x64-appimage
+let arm = $targets.linux-arm64-appimage
 let content = open $file
 let current = $content | parse --regex 'version = "(?<v>[^"]+)";' | get 0.v
 let hashes = $content | parse --regex 'hash = "(?<h>[^"]+)";' | get h
 
 let updated = $content
-    | str replace --all $current $info.version
-    | str replace --all ($hashes | get 0) (sri $x64.sha256)
-    | str replace --all ($hashes | get 1) (sri $arm.sha256)
+| str replace --all $current $info.version
+| str replace --all ($hashes | get 0) (sri $x64.sha256)
+| str replace --all ($hashes | get 1) (sri $arm.sha256)
 
 if $updated == $content {
     print $"($file) is already at ($info.version); nothing to do"

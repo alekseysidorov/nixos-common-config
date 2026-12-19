@@ -1,0 +1,4 @@
+# `tio` is the name of a serial terminal tool (modules/profiles/serial-dev.nix),
+# not a misspelling; exclude it so the spelling gate stays useful.
+[default]
+extend-ignore-re = ["\\btio\\b"]

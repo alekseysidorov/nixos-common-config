@@ -1,4 +1,3 @@
-myCommonInputs:
 { ... }:
 {
   imports = [
