@@ -27,6 +27,19 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-vXh5BNhKf+52No+OfWYfzuIud61eOPJ9Q+jnsL1wesc=";
 
+  # The OpenCode plugin's only JS import, vendored so the plugin loads from
+  # the read-only store without downloading packages at runtime. yaml has no
+  # transitive dependencies (upstream pnpm-lock.yaml). It lives here, not in
+  # the let binding above, so the update script can refresh it with
+  # `nix-update --custom-dep yaml`.
+  #
+  # fetchzip in this nixpkgs hashes the unpacked tree, not the tarball bytes,
+  # so the pin below is the recursive tree hash of the release archive.
+  yaml = fetchzip {
+    url = "https://registry.npmjs.org/yaml/-/yaml-${yamlVersion}.tgz";
+    hash = "sha256-sslihpXhi8dVxXJ8svHg4lpKGdGL74Oqqs5J/P/jvDg=";
+  };
+
   # The CLI links GLib/GIO, PipeWire and libxkbcommon through pkg-config. The
   # PipeWire bindings generate their FFI with the bindgen crate;
   # rustPlatform.bindgenHook populates the LIBCLANG_PATH and C header
@@ -44,19 +57,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # The suite drives desktop services and process lifecycle checks that the
   # build sandbox does not provide; keep the build to compiling the binary.
   doCheck = false;
-
-  # The OpenCode plugin's only JS import, vendored so the plugin loads from
-  # the read-only store without downloading packages at runtime. yaml has no
-  # transitive dependencies (upstream pnpm-lock.yaml). It lives here, not in
-  # the let binding above, so the update script can refresh it with
-  # `nix-update --custom-dep yaml`.
-  #
-  # fetchzip in this nixpkgs hashes the unpacked tree, not the tarball bytes,
-  # so the pin below is the recursive tree hash of the release archive.
-  yaml = fetchzip {
-    url = "https://registry.npmjs.org/yaml/-/yaml-${yamlVersion}.tgz";
-    hash = "sha256-sslihpXhi8dVxXJ8svHg4lpKGdGL74Oqqs5J/P/jvDg=";
-  };
 
   passthru = {
     # A custom script rather than nix-update-script: the JS pin above moves
@@ -179,6 +179,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     homepage = "https://github.com/mirsella/computer-use-mcp";
     license = lib.licenses.mit;
     mainProgram = "computer-use-mcp";
+    maintainers = [ lib.maintainers.alekseysidorov ];
     platforms = lib.platforms.linux;
   };
 })
