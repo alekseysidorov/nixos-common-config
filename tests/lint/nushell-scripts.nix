@@ -16,7 +16,7 @@
 
       # nufmt --dry-run fails when a file would be reformatted. nu-lint
       # fails on lint errors, parse errors included; nufmt silently skips
-      # unparseable files, so the two tools cover each other's gaps.
+      # unparsable files, so the two tools cover each other's gaps.
       # Warnings and hints stay advisory.
       lint =
         pkgs.runCommand "lint-nushell-scripts"

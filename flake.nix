@@ -138,6 +138,7 @@
                 programs = {
                   nixfmt.enable = true;
                   taplo.enable = true;
+                  typos.enable = true;
 
                   # The Haskell `nixfmt` requires GHC, which cannot bootstrap on
                   # riscv64-linux. Use the Rust rewrite, which builds everywhere
