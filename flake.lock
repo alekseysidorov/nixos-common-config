@@ -91,11 +91,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798009491,
-        "narHash": "sha256-AJgTDNWuI/R+CAJQAzudHcCX1ss50Ew4IiYPoghWS8Y=",
+        "lastModified": 1798012530,
+        "narHash": "sha256-XMgztr43TQelTIVjPz6FNczka9d1q70IWCHlfAPe7XY=",
         "owner": "alekseysidorov",
         "repo": "nix-devtools",
-        "rev": "5b19f6cc164032ba7a113e1834140efffc859d45",
+        "rev": "5ca691530a88fad6a9989319892dbb0c2ef5aa27",
         "type": "github"
       },
       "original": {
@@ -165,11 +165,11 @@
     "rust-advisory-db": {
       "flake": false,
       "locked": {
-        "lastModified": 1798000914,
-        "narHash": "sha256-duuYcaY7Bkh7f3fdzMH3r/7lyGLCgQjfUE5+L/nGoS8=",
+        "lastModified": 1798009777,
+        "narHash": "sha256-Qts5G0CcgEFXTFHjBk2dsDh3PkZEO55XI/IZHNioVQI=",
         "owner": "rustsec",
         "repo": "advisory-db",
-        "rev": "9e00ea569ee88c44f5560687a3992b30158dab0f",
+        "rev": "7024d8e17481e6b22551ae27acc0d65522bad85d",
         "type": "github"
       },
       "original": {
