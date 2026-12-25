@@ -8,16 +8,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "computer-use-linux";
-  version = "0.7.73";
+  version = "0.7.76";
 
   src = fetchFromGitHub {
     owner = "agent-sh";
     repo = "computer-use-linux";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-xQ5v+z4b42SkGSmXI2DRro8lgRMmCgaTjT1M6/HqATA=";
+    hash = "sha256-m5Mkxw1XFw4EHl5O/r1z8wV78CrwUpfPrANNGsfGdcY=";
   };
 
-  cargoHash = "sha256-6+yrm4k71JBnBR+K8qEL3IBGfZMEHWTKZM3DGSHmj8A=";
+  cargoHash = "sha256-16LP7UA3D1rMKD0HY5AetIg5ZSUo99P0c/bOFKGy62Y=";
 
   # The upstream suite drives a live GNOME/KDE session over AT-SPI, the
   # desktop portals and compositor sockets, none of which exist in the build
