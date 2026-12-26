@@ -8,7 +8,10 @@
 # it as a store symlink.
 export XDG_DATA_HOME="$TMPDIR/xdg"
 
-"$STRATA_BIN"
+# --version exits 0 and still triggers the wrapper's component linking; a
+# bare invocation would exit 2 now that the real CLI runs (argparse
+# requires a subcommand).
+"$STRATA_BIN" --version
 
 linked=0
 for engine in "$XDG_DATA_HOME"/strata/components/engine/*; do

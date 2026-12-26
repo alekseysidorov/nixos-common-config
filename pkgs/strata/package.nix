@@ -116,7 +116,7 @@ let
       postBuild = ''
         rm "$out/bin/strata"
         makeWrapper ${control}/bin/strata "$out/bin/strata" \
-          --run "exec ${linkComponents} ${placeholder "out"}/share/strata/components/engine"
+          --run "${linkComponents} ${placeholder "out"}/share/strata/components/engine"
       '';
 
       package = symlinkJoin {
