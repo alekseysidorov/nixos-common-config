@@ -1,8 +1,8 @@
 # Contract checks for the Strata inference service: each platform class must
 # realize the shared option surface as its native service manager, and the
 # disabled state must be a no-op. The enabled shape exercises every option
-# (profile plus explicit host/port overrides) so both units are pinned to the
-# same serve invocation.
+# (profile, explicit host/port overrides, and the NixOS firewall) so both
+# units are pinned to the same serve invocation.
 
 {
   inputs,
@@ -48,6 +48,11 @@
                   modules = [
                     self.modules.nixos.strata
                     enableStrata
+
+                    # openFirewall is a NixOS-only option; it opens the
+                    # explicit port the unit binds to.
+                    { services.strata.openFirewall = true; }
+
                     { system.stateVersion = "26.05"; }
                   ];
                 };
@@ -63,6 +68,7 @@
               assert builtins.elem "multi-user.target" unit.wantedBy;
               assert config.users.users.strata.isSystemUser;
               assert builtins.elem pkgs.strata-cli config.environment.systemPackages;
+              assert config.networking.firewall.allowedTCPPorts == [ 8123 ];
               pkgs.runCommand "test-strata-nixos" { } "touch $out";
 
             test-strata-nixos-disabled =
