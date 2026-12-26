@@ -23,7 +23,7 @@ let
   release = releases.${system};
   # The archive is named strata-control-<version>-<platform>.tar.gz; derive the
   # version from the URL so the two never drift apart.
-  archive = builtins.baseNameOf release.url;
+  archive = baseNameOf release.url;
   version = lib.head (
     lib.splitString "-" (lib.removeSuffix ".tar.gz" (lib.removePrefix "strata-control-" archive))
   );
