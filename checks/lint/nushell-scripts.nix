@@ -10,7 +10,7 @@
     let
       # Every nushell script in the repository; new scripts are gated
       # automatically. The walk starts two levels up: the module lives in
-      # tests/lint/, and listFilesRecursive does not follow symlinks, so the
+      # checks/lint/, and listFilesRecursive does not follow symlinks, so the
       # `result` link in the root cannot drag the store into the walk.
       scripts = lib.filter (path: lib.hasSuffix ".nu" path) (lib.filesystem.listFilesRecursive ../..);
 

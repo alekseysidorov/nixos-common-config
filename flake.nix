@@ -79,7 +79,7 @@
           flakeModule = flake-parts.lib.importApply ./modules inputs;
 
           # Repository-specific checks are intentionally outside the public modules.
-          repositoryChecks = inputs.nix-devtools.lib.nixDevtools.flakeModulesFromDirectoryRecursive ./tests;
+          repositoryChecks = inputs.nix-devtools.lib.nixDevtools.flakeModulesFromDirectoryRecursive ./checks;
         in
         {
           systems = [
