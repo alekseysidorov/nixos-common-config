@@ -11,28 +11,17 @@
 let
   cfg = config.services.strata;
 
-  # `strata serve --profile <ref>` is the foreground serving primitive. The
-  # wrapper at `<package>/bin/strata` links the packaged engines before exec,
-  # so the engine is available even under launchd's minimal PATH.
-  serveArgs = [
-    "serve"
-    "--profile"
-    cfg.profile
-  ]
-  ++ lib.optionals (cfg.host != null) [
-    "--host"
-    cfg.host
-  ]
-  ++ lib.optionals (cfg.port != null) [
-    "--port"
-    (toString cfg.port)
-  ];
+  # The serve invocation is shared with the NixOS realization so both units
+  # run one command. The wrapper at `<package>/bin/strata` links the
+  # packaged engines before exec, so the engine is available even under
+  # launchd's minimal PATH.
+  serveArgs = import ./serve-args.nix lib cfg;
 in
 {
   config = lib.mkIf cfg.enable {
     launchd.user.agents.strata = {
       serviceConfig = {
-        ProgramArguments = [ "${cfg.package}/bin/strata" ] ++ serveArgs;
+        ProgramArguments = [ (lib.getExe' cfg.package "strata") ] ++ serveArgs;
         RunAtLoad = true;
         # Keep the server running; launchd does not respawn a job that was
         # explicitly stopped with `launchctl stop`.
