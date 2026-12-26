@@ -78,7 +78,7 @@ myCommon.fancy.nushell.enable
 
 Module-private derivations stay local to their module.
 
-`tests/` verifies public capability contracts and mirrors capability/module-class boundaries where useful.
+`checks/` verifies public capability contracts and mirrors capability/module-class boundaries where useful.
 
 Consumers own concrete machine composition, users, hosts, hardware, network topology, secrets and other machine-specific policy.
 
