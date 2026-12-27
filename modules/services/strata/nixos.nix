@@ -13,8 +13,20 @@
 let
   cfg = config.services.strata;
 
-  # The serve invocation is shared with the nix-darwin realization.
-  serveArgs = import ./serve-args.nix lib cfg;
+  # Run the same foreground CLI primitive as the nix-darwin realization.
+  serveArgs = [
+    "serve"
+    "--profile"
+    cfg.profile
+  ]
+  ++ lib.optionals (cfg.host != null) [
+    "--host"
+    cfg.host
+  ]
+  ++ lib.optionals (cfg.port != null) [
+    "--port"
+    (toString cfg.port)
+  ];
 
   # systemd parses ExecStart with shell-like quoting; escaping every element
   # keeps profile names and paths with spaces intact.
