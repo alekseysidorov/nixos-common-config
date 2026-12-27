@@ -9,43 +9,29 @@
 { config, lib, ... }:
 
 let
-  cfg = config.services.strata;
-
-  # The wrapper at `<package>/bin/strata` links the packaged engines before
-  # exec, so the engine is available even under launchd's minimal PATH.
-  serveArgs = [
-    "serve"
-    "--profile"
-    cfg.profile
-  ]
-  ++ lib.optionals (cfg.host != null) [
-    "--host"
-    cfg.host
-  ]
-  ++ lib.optionals (cfg.port != null) [
-    "--port"
-    (toString cfg.port)
-  ];
+  instances = lib.filterAttrs (_: instance: instance.enable) config.services.strata.instances;
+  serveArgs = cfg: import ./serve-args.nix { inherit lib cfg; };
 in
 {
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = !cfg.openFirewall;
-        message = "services.strata.openFirewall is only supported on NixOS.";
-      }
-    ];
+  config = {
+    assertions = lib.mapAttrsToList (name: cfg: {
+      assertion = !cfg.openFirewall;
+      message = "services.strata.instances.${name}.openFirewall is only supported on NixOS.";
+    }) instances;
 
-    launchd.user.agents.strata = {
-      serviceConfig = {
-        ProgramArguments = [ (lib.getExe' cfg.package "strata") ] ++ serveArgs;
-        RunAtLoad = true;
-        # Keep the server running; launchd does not respawn a job that was
-        # explicitly stopped with `launchctl stop`.
-        KeepAlive = true;
-        StandardOutPath = "/var/tmp/strata.out.log";
-        StandardErrorPath = "/var/tmp/strata.err.log";
+    launchd.user.agents = lib.mapAttrs' (name: cfg: {
+      name = "strata-${name}";
+      value = {
+        serviceConfig = {
+          ProgramArguments = [ (lib.getExe' cfg.package "strata") ] ++ serveArgs cfg;
+          RunAtLoad = true;
+          # Keep the server running; launchd does not respawn a job that
+          # was explicitly stopped with `launchctl stop`.
+          KeepAlive = true;
+          StandardOutPath = "/var/tmp/strata-${name}.out.log";
+          StandardErrorPath = "/var/tmp/strata-${name}.err.log";
+        };
       };
-    };
+    }) instances;
   };
 }

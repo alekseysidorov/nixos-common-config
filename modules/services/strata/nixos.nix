@@ -10,46 +10,25 @@
 { config, lib, ... }:
 
 let
-  cfg = config.services.strata;
+  instances = lib.filterAttrs (_: instance: instance.enable) config.services.strata.instances;
+  serveArgs = cfg: import ./serve-args.nix { inherit lib cfg; };
 
-  # Run the same foreground CLI primitive as the nix-darwin realization.
-  serveArgs = [
-    "serve"
-    "--profile"
-    cfg.profile
-  ]
-  ++ lib.optionals (cfg.host != null) [
-    "--host"
-    cfg.host
-  ]
-  ++ lib.optionals (cfg.port != null) [
-    "--port"
-    (toString cfg.port)
-  ];
-
-  # systemd parses ExecStart with shell-like quoting; escaping every element
-  # keeps profile names and paths with spaces intact.
-  execStart = lib.concatStringsSep " " (
-    map lib.escapeShellArg ([ (lib.getExe' cfg.package "strata") ] ++ serveArgs)
-  );
+  execStart =
+    cfg:
+    lib.concatStringsSep " " (
+      map lib.escapeShellArg ([ (lib.getExe' cfg.package "strata") ] ++ serveArgs cfg)
+    );
 in
 {
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = !cfg.openFirewall || cfg.port != null;
-        message =
-          "services.strata.openFirewall requires services.strata.port to be set explicitly; "
-          + "the firewall cannot open a port that comes from the profile.";
-      }
-    ];
+  config = lib.mkIf (instances != { }) {
+    assertions = lib.mapAttrsToList (_: cfg: {
+      assertion = !cfg.openFirewall || cfg.port != null;
+      message = ''
+        services.strata.instances.<name>.openFirewall requires an explicit port;
+        the firewall cannot open a port that comes from a profile.
+      '';
+    }) instances;
 
-    # Gated on an explicit port so the assertion above — not a confusing
-    # type error from a null list entry — is the error channel for the
-    # openFirewall-without-port case.
-    networking.firewall = lib.mkIf (cfg.openFirewall && cfg.port != null) {
-      allowedTCPPorts = [ cfg.port ];
-    };
     users = {
       users.strata = {
         description = "Service user for the Strata inference server";
@@ -60,31 +39,31 @@ in
       groups.strata = { };
     };
 
-    systemd.services.strata = {
-      description = "Strata inference server";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ];
+    systemd.services = lib.mapAttrs' (name: cfg: {
+      name = "strata-${name}";
+      value = {
+        description = "Strata inference server (${name})";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
 
-      serviceConfig = {
-        Type = "exec";
-        User = "strata";
-        Group = "strata";
-        ExecStart = execStart;
-        # Mirror the launchd KeepAlive: an explicit stop is respected, any
-        # other exit respawns the server.
-        Restart = "always";
-        # Create and manage the service user's state directory.
-        StateDirectory = [ "strata" ];
-        # v1 keeps hardening minimal; consumers can extend serviceConfig.
-        # Owner-private files match the owner-private socket Strata creates.
-        UMask = "0077";
-        NoNewPrivileges = true;
-        PrivateTmp = true;
+        serviceConfig = {
+          Type = "exec";
+          User = "strata";
+          Group = "strata";
+          ExecStart = execStart cfg;
+          Restart = "always";
+          StateDirectory = [ "strata" ];
+          UMask = "0077";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+        };
       };
-    };
+    }) instances;
 
-    # The CLI manages the profiles the service serves; operators need it on
-    # PATH to create and inspect them.
-    environment.systemPackages = [ cfg.package ];
+    networking.firewall.allowedTCPPorts = lib.mapAttrsToList (_: cfg: cfg.port) (
+      lib.filterAttrs (_: cfg: cfg.openFirewall && cfg.port != null) instances
+    );
+
+    environment.systemPackages = lib.unique (lib.mapAttrsToList (_: cfg: cfg.package) instances);
   };
 }

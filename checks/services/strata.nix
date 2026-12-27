@@ -1,8 +1,4 @@
-# Contract checks for the Strata inference service: each platform class must
-# realize the shared option surface as its native service manager, and the
-# disabled state must be a no-op. The enabled shape exercises every option
-# (profile, explicit host/port overrides, and the NixOS firewall) so both
-# units are pinned to the same serve invocation.
+# Contract checks for named Strata instances on each platform's service manager.
 
 {
   inputs,
@@ -21,11 +17,17 @@
 
     let
       enableStrata = {
-        services.strata = {
-          enable = true;
-          profile = "check-profile";
-          host = "127.0.0.1";
-          port = 8123;
+        services.strata.instances = {
+          alpha = {
+            profile = "alpha-profile";
+            host = "127.0.0.1";
+            port = 8123;
+          };
+          beta = {
+            profile = "beta-profile";
+            port = 8124;
+            openFirewall = true;
+          };
         };
       };
 
@@ -49,26 +51,24 @@
                     self.modules.nixos.strata
                     enableStrata
 
-                    # openFirewall is a NixOS-only option; it opens the
-                    # explicit port the unit binds to.
-                    { services.strata.openFirewall = true; }
-
                     { system.stateVersion = "26.05"; }
                   ];
                 };
 
                 config = testSystem.config;
-                unit = config.systemd.services.strata;
+                alpha = config.systemd.services.strata-alpha;
+                beta = config.systemd.services.strata-beta;
               in
               assert
-                unit.serviceConfig.ExecStart
-                == "${strataExe} serve --profile check-profile --host 127.0.0.1 --port 8123";
-              assert unit.serviceConfig.User == "strata";
-              assert unit.serviceConfig.Restart == "always";
-              assert builtins.elem "multi-user.target" unit.wantedBy;
+                alpha.serviceConfig.ExecStart
+                == "${strataExe} serve --profile alpha-profile --host 127.0.0.1 --port 8123";
+              assert beta.serviceConfig.ExecStart == "${strataExe} serve --profile beta-profile --port 8124";
+              assert alpha.serviceConfig.User == "strata";
+              assert alpha.serviceConfig.Restart == "always";
+              assert builtins.elem "multi-user.target" alpha.wantedBy;
               assert config.users.users.strata.isSystemUser;
               assert builtins.elem pkgs.strata-cli config.environment.systemPackages;
-              assert config.networking.firewall.allowedTCPPorts == [ 8123 ];
+              assert config.networking.firewall.allowedTCPPorts == [ 8124 ];
               pkgs.runCommand "test-strata-nixos" { } "touch $out";
 
             test-strata-nixos-disabled =
@@ -84,7 +84,7 @@
 
                 config = testSystem.config;
               in
-              assert !(config.systemd.services ? strata);
+              assert !(config.systemd.services ? "strata-alpha");
               assert !(config.users.users ? strata);
               pkgs.runCommand "test-strata-nixos-disabled" { } "touch $out";
           };
@@ -108,21 +108,31 @@
             };
 
             config = testSystem.config;
-            agent = config.launchd.user.agents.strata;
+            alpha = config.launchd.user.agents.strata-alpha;
+            beta = config.launchd.user.agents.strata-beta;
           in
           assert
-            agent.serviceConfig.ProgramArguments == [
+            alpha.serviceConfig.ProgramArguments == [
               strataExe
               "serve"
               "--profile"
-              "check-profile"
+              "alpha-profile"
               "--host"
               "127.0.0.1"
               "--port"
               "8123"
             ];
-          assert agent.serviceConfig.KeepAlive;
-          assert agent.serviceConfig.RunAtLoad;
+          assert
+            beta.serviceConfig.ProgramArguments == [
+              strataExe
+              "serve"
+              "--profile"
+              "beta-profile"
+              "--port"
+              "8124"
+            ];
+          assert alpha.serviceConfig.KeepAlive;
+          assert alpha.serviceConfig.RunAtLoad;
           pkgs.runCommand "test-strata-darwin" { } "touch $out";
 
         test-strata-darwin-disabled =
@@ -141,7 +151,7 @@
 
             config = testSystem.config;
           in
-          assert !(config.launchd.user.agents ? strata);
+          assert !(config.launchd.user.agents ? "strata-alpha");
           pkgs.runCommand "test-strata-darwin-disabled" { } "touch $out";
       };
     in
