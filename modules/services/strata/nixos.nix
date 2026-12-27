@@ -39,7 +39,9 @@ in
     assertions = [
       {
         assertion = !cfg.openFirewall || cfg.port != null;
-        message = "services.strata.openFirewall requires services.strata.port to be set explicitly; the firewall cannot open a port that comes from the profile.";
+        message =
+          "services.strata.openFirewall requires services.strata.port to be set explicitly; "
+          + "the firewall cannot open a port that comes from the profile.";
       }
     ];
 
