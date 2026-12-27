@@ -35,22 +35,6 @@ let
   );
 in
 {
-  # The firewall is a NixOS primitive with no counterpart in the shared
-  # option set, so the option lives with the realization whose result it
-  # configures.
-  options.services.strata.openFirewall = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = ''
-      Whether to open the firewall for the Strata inference server.
-
-      This adds `services.strata.port` to
-      `networking.firewall.allowedTCPPorts`. It requires an explicit port:
-      when the listen address comes from the profile, the firewall cannot
-      know which port to open.
-    '';
-  };
-
   config = lib.mkIf cfg.enable {
     assertions = [
       {

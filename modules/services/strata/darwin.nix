@@ -29,6 +29,13 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !cfg.openFirewall;
+        message = "services.strata.openFirewall is only supported on NixOS.";
+      }
+    ];
+
     launchd.user.agents.strata = {
       serviceConfig = {
         ProgramArguments = [ (lib.getExe' cfg.package "strata") ] ++ serveArgs;

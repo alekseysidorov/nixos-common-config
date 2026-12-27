@@ -62,6 +62,21 @@ in
         profile.
       '';
     };
+
+    # Kept in the shared options file for one discoverable service interface.
+    # The behavior is NixOS-only; the Darwin realization rejects enabling it.
+    openFirewall = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether to open the firewall for the Strata inference server.
+
+        On NixOS, this adds `services.strata.port` to
+        `networking.firewall.allowedTCPPorts`. It requires an explicit port:
+        when the listen address comes from the profile, the firewall cannot
+        know which port to open. This option is unsupported on nix-darwin.
+      '';
+    };
   };
 
   config = {
