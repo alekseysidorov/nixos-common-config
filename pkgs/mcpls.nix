@@ -16,16 +16,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mcpls";
-  version = "0.11.0";
+  version = "0.12.0";
 
   src = fetchFromGitHub {
     owner = "bug-ops";
     repo = "mcpls";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-UsHl0foHAHW8n8ypbKONrvzd2ADhthERHwiOnP/KdTg=";
+    hash = "sha256-Lp3cpfB6hviEpaJBSljaEtND3SRxbEd43iA747RZhGU=";
   };
 
-  cargoHash = "sha256-Mj+wNKdO8N6K7bfvECzEwk5ac8CpiTZrrun+DRxD6UQ=";
+  cargoHash = "sha256-ZMDcG6bL8nklCcqcz1vnpb+ZUp6xi+Ql3wKDkgFAcbE=";
 
   passthru.updateScript = nix-update-script { };
 
