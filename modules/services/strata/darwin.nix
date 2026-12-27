@@ -1,11 +1,11 @@
 # nix-darwin realization: a per-user launchd agent supervises `strata serve`
 # directly.
 #
-# Strata state is per-user (component dir, data dir, presets, owner-private
-# AF_UNIX socket), so a user agent — not a system daemon — is the right
-# primitive. The service manager runs the foreground server and restarts it;
-# it does not use `strata runtime start`, which spawns a detached owner host
-# that no service manager can supervise.
+# Strata state belongs to a user, so launchd runs this as a user agent rather
+# than a system daemon.
+#
+# The service manager supervises `strata serve` while it stays in the
+# foreground. `strata runtime start` detaches an owner host from supervision.
 { config, lib, ... }:
 
 let

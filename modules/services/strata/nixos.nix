@@ -1,13 +1,12 @@
 # NixOS realization: a systemd system service supervises `strata serve`
 # directly.
 #
-# Strata state is per-user (component dir, data dir, presets, owner-private
-# AF_UNIX socket), so the service runs as a dedicated system user whose home
-# is the state directory. systemd derives HOME from the user record, so the
-# XDG defaults resolve all Strata state under /var/lib/strata without extra
-# environment plumbing. The service manager runs the foreground server; the
-# unit does not use `strata runtime start`, which spawns a detached owner
-# host that no service manager can supervise.
+# Strata stores its state under the service user's XDG directories. A
+# dedicated system user with `/var/lib/strata` as its home keeps that state
+# together; systemd's `StateDirectory` creates and manages the directory.
+#
+# The service manager supervises `strata serve` while it stays in the
+# foreground. `strata runtime start` detaches an owner host from supervision.
 { config, lib, ... }:
 
 let
@@ -73,8 +72,7 @@ in
         # Mirror the launchd KeepAlive: an explicit stop is respected, any
         # other exit respawns the server.
         Restart = "always";
-        # The writable state location; systemd derives HOME from the user
-        # record, so the XDG defaults resolve Strata state under it.
+        # Create and manage the service user's state directory.
         StateDirectory = [ "strata" ];
         # v1 keeps hardening minimal; consumers can extend serviceConfig.
         # Owner-private files match the owner-private socket Strata creates.
