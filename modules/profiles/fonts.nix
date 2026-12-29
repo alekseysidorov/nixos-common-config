@@ -2,9 +2,6 @@
 let
   fontPackages =
     pkgs: with pkgs; [
-      # Compatibility.
-      corefonts
-
       # Sans-serif.
       inter
       roboto
