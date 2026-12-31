@@ -6,7 +6,7 @@
 }:
 let
   pname = "opencode-dev";
-  version = "0.0.0-dev-1619";
+  version = "0.0.0-dev-1642";
 
   # The dev channel is the rolling preview line of the OpenCode desktop app; it
   # republishes on schedule whenever the app changes. It publishes AppImages for
@@ -18,11 +18,11 @@ let
     {
       "x86_64-linux" = {
         arch = "x86_64";
-        hash = "sha256-q1uHNYKCfBKsQ+rrBUL+/fuZ9CjqJiEj+L/Z9PvWdE4=";
+        hash = "sha256-KxzC70Qm+nLD8xijXyNi1PPSz9IsPcgmgcemRgqi3i4=";
       };
       "aarch64-linux" = {
         arch = "arm64";
-        hash = "sha256-2dHruiBdfkjqEiN2FGSyNv9CVqVifG3GvCjbOPlUfzs=";
+        hash = "sha256-kf2w9MMq6qzmx9dHrKYMF55dv1swAo7J+2xQcrDZvZ4=";
       };
     }
     .${stdenv.hostPlatform.system};
